@@ -1,0 +1,22 @@
+name: Verify free beta deployment
+on:
+  push:
+    branches: [cloudflare-beta]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-cloudflare-beta
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Rebuild exact release
+        run: node build.mjs
+      - name: Test release verifier
+        run: python3 ci/test_verify_live.py
+      - name: Verify live Cloudflare release
+        run: python3 ci/verify_live.py --attempts 12 --delay 15
