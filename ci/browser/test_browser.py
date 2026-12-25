@@ -75,11 +75,11 @@ def main():
                 require(p.evaluate('AUTH.status==="premium"&&ok17Full()&&recipes.filter(recipeHasDetails).length===47'),'real Premium entitlement loads all 47 recipe details')
                 p.evaluate("v4ToggleFavorite(1)");settled(p);require(p.evaluate('v4Favorites.has(1)'),'first session saves favorite')
                 # Build a real synthetic future day, not a simulated entitlement.
-                p.evaluate('''()=>{tdeeState.dailyKcal=2100;tdeeState.dailyProt=145;pk89PlanDate=v4Date();v5Home();const date=v4Shift(v4Date(),1);const rs=recipes.filter(r=>v52CanUse(r.id));const ms=rs.slice(0,3).map((r,i)=>pk85Meal({recipeId:r.id,scale:finePortionOptions(r)[0].scale,portions:i===1?2:1}));if(ms.some(m=>!m))throw Error('fixture');pk85StoreDay(date,ms);window.__testDay=date;}''');settled(p)
+                p.evaluate('''()=>{Object.assign(tdeeState,calculateNutritionProfile({age:34,height:182,weight:88,gender:"m",activityFactor:1.375,goal:"loss"}));pk89PlanDate=v4Date();saveState();v5Home();const date=v4Date(v4Shift(new Date(),1));const rs=recipes.filter(r=>v52CanUse(r.id));const ms=rs.slice(0,3).map((r,i)=>pk85Meal({recipeId:r.id,scale:finePortionOptions(r)[0].scale,portions:i===1?2:1}));if(ms.some(m=>!m))throw Error('fixture');pk85StoreDay(date,ms);window.__testDay=date;}''');settled(p)
                 require(p.evaluate('pk85Read()[__testDay]?.meals?.length===3'),'weekly plan written through application')
                 p.evaluate("editorialGo('today')");p.locator('.ok33-cta').click();require(p.locator('#view-9.active').count()==1,'weekly planner opens')
                 q=page(320);login(q,a,True);settled(q)
-                require(q.evaluate('ok17Full()&&v4Favorites.has(1)&&pk85Read()[v4Shift(v4Date(),1)]?.meals?.[1]?.portions===2'),'second browser restores week, portions and favorites')
+                require(q.evaluate('ok17Full()&&v4Favorites.has(1)&&pk85Read()[v4Date(v4Shift(new Date(),1))]?.meals?.[1]?.portions===2'),'second browser restores week, portions and favorites')
                 q.evaluate('v4ToggleFavorite(8)');settled(q)
                 p.evaluate('v4ToggleFavorite(10)');wait(p,"cloudError.startsWith('Druga naprava')",30,'conflict')
                 p.evaluate('window.__testRetry=retryCloudSave();void 0');p.locator('#pk895-confirm').wait_for(state='visible');p.locator('#pk895-accept').click();wait(p,'cloudReady&&!accountLoading&&cloudError===""',35,'conflict reload');settled(p)
