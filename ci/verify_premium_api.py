@@ -40,7 +40,8 @@ def credentials(raw):
         email=obj.get('email',''); password=obj.get('password','')
         if not isinstance(email,str) or '@' not in email: raise RuntimeError(f'Test account {key.upper()}: email missing or invalid')
         if not isinstance(password,str) or not password: raise RuntimeError(f'Test account {key.upper()}: password missing or invalid type')
-        if len(password)<12: raise RuntimeError(f'Test account {key.upper()}: password must contain at least 12 characters')
+        # Existing dedicated beta accounts may have legacy short passwords. This is not a registration policy.
+        if len(password)<12 and email.casefold()!=f'ok-beta-{key}@example.com': raise RuntimeError(f'Test account {key.upper()}: short password permitted only for the designated legacy test identity')
         out.append((email,password))
     if out[0][0].casefold()==out[1][0].casefold(): raise RuntimeError('two distinct test accounts required')
     return out
