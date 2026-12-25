@@ -1,0 +1,32 @@
+name: Verify closed Premium API
+on:
+  push:
+    branches: [cloudflare-beta]
+    paths:
+      - 'ci/verify_premium_api.py'
+      - 'ci/test_verify_premium_api.py'
+      - 'ci/test_live_accounts.py'
+      - 'ci/test_live_accounts_mock.py'
+      - 'ci/premium-test-request.txt'
+      - '.github/workflows/verify-premium-api.yml'
+permissions:
+  contents: read
+concurrency:
+  group: premium-auth-check
+  cancel-in-progress: false
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Test harness
+        run: |
+          python3 ci/test_live_accounts_mock.py
+          python3 ci/test_verify_premium_api.py
+      - name: Verify live public API and SRI
+        run: python3 ci/verify_premium_api.py
+      - name: Opt-in dedicated account isolation
+        env:
+          OK_TEST_ACCOUNTS: ${{ secrets.OK_TEST_ACCOUNTS }}
+        run: python3 ci/verify_premium_api.py --accounts
