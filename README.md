@@ -1,5 +1,3 @@
-# Osebni kuhar — beta
+# Osebni kuhar V40 — Cloudflare free beta
 
-Repozitorij je namenjen izključno javnim statičnim datotekam beta preizkusa. Premium recepture in uporabniški podatki ostanejo na strežniku. Prodaja še ni aktivna.
-
-Objava: GitHub Pages, veja `main`, mapa `/ (root)`. Uporabi samo preverjeni spletni paket V30.
+Run `node build.mjs` then `npx wrangler deploy`. Output is hash-verified against the tested V40 free beta archive. Only `dist/` is published. No Premium code or payments. The original source branch main is unchanged. The base files and compressed release payload work around the large-file transfer limit. Do not edit the base files. Cloudflare production branch: cloudflare-beta.
