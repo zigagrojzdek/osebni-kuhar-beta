@@ -38,7 +38,9 @@ def credentials(raw):
     for key in ('a','b'):
         obj=d.get(key,{})
         email=obj.get('email',''); password=obj.get('password','')
-        if not isinstance(email,str) or not isinstance(password,str) or '@' not in email or len(password)<12: raise RuntimeError('dedicated test account credentials invalid')
+        if not isinstance(email,str) or '@' not in email: raise RuntimeError(f'Test account {key.upper()}: email missing or invalid')
+        if not isinstance(password,str) or not password: raise RuntimeError(f'Test account {key.upper()}: password missing or invalid type')
+        if len(password)<12: raise RuntimeError(f'Test account {key.upper()}: password must contain at least 12 characters')
         out.append((email,password))
     if out[0][0].casefold()==out[1][0].casefold(): raise RuntimeError('two distinct test accounts required')
     return out
