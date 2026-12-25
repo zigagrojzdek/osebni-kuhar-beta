@@ -1,0 +1,28 @@
+name: Verify isolated Premium browser
+on:
+  push:
+    branches: [cloudflare-beta]
+    paths:
+      - 'ci/browser/**'
+      - '.github/workflows/verify-premium-browser.yml'
+permissions:
+  contents: read
+concurrency:
+  group: premium-browser-test
+  cancel-in-progress: false
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Rebuild private test site
+        run: python3 ci/browser/rebuild.py ci/browser/premium-base.html "$RUNNER_TEMP/ok-premium/index.html"
+      - name: Install pinned browser driver
+        run: |
+          python3 -m pip install playwright==1.57.0
+          python3 -m playwright install --with-deps chromium
+      - name: Real isolated Premium browser journey
+        env:
+          OK_TEST_ACCOUNTS: ${{ secrets.OK_TEST_ACCOUNTS }}
+        run: python3 ci/browser/test_browser.py "$RUNNER_TEMP/ok-premium"
