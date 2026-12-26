@@ -13,16 +13,26 @@ concurrency:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Rebuild private test site
-        run: python3 ci/browser/rebuild.py ci/browser/premium-base.html "$RUNNER_TEMP/ok-premium/index.html"
+        run: |
+          node build.mjs
+          python3 ci/browser/rebuild_v59.py "$RUNNER_TEMP/ok-premium"
+      - name: Verify live public API and dedicated accounts
+        env:
+          OK_TEST_ACCOUNTS: ${{ secrets.OK_TEST_ACCOUNTS }}
+        run: python3 ci/verify_premium_api.py --accounts
       - name: Install pinned browser driver
         run: |
           python3 -m pip install playwright==1.57.0
           python3 -m playwright install --with-deps chromium
-      - name: Real isolated Premium browser journey
+      - name: Install pinned axe accessibility checker
+        continue-on-error: true
+        run: npm install --prefix "$RUNNER_TEMP/ok-axe" --no-audit --no-fund --save-exact axe-core@4.10.3
+      - name: Real isolated V59 Premium browser journey
         env:
           OK_TEST_ACCOUNTS: ${{ secrets.OK_TEST_ACCOUNTS }}
-        run: python3 ci/browser/test_browser.py "$RUNNER_TEMP/ok-premium"
+          OK_AXE_JS: ${{ runner.temp }}/ok-axe/node_modules/axe-core/axe.min.js
+        run: python3 ci/browser/test_v59_live.py "$RUNNER_TEMP/ok-premium"
